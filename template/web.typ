@@ -83,13 +83,13 @@
     ]
   ]
   #html.elem("div", attrs: (class: "sidebar-footer"))[
-    #html.elem("div", attrs: (class: "panel-controls"))[
+    #html.elem("div", attrs: (class: "footer-icons panel-body"))[
       #icon-button("theme-toggle", "Toggle dark mode")
       #html.elem("a", attrs: (class: "icon-button pdf-link", href: "vp-ne-vnp.pdf", "aria-label": "Open the PDF", title: "Open the PDF"))
       #icon-link("source-link", "Source on GitHub", repository)
       #icon-link("report-link", "Report an error", repository + "/issues/new")
-      #icon-button("panel-toggle", "Hide contents", controls: "sidebar")
     ]
+    #icon-button("panel-toggle", "Hide contents", controls: "sidebar")
   ]
 ]
 
@@ -184,9 +184,9 @@
       outline.forEach(function (a, i) { a.classList.toggle("active", i === active); });
       segments.forEach(function (a, i) { a.classList.toggle("current", i === active); });
       if (marker && outline.length) {
-        // The leading end stretches to the new section first, then the
-        // trailing end follows with a slight spring, so the line flows.
-        var lead = "300ms var(--ease-out)", trail = "520ms cubic-bezier(0.3, 1.35, 0.55, 1) 70ms";
+        // The leading end stretches to the new section first and the
+        // trailing end follows a moment later, so the line flows.
+        var lead = "300ms var(--ease-out)", trail = "480ms var(--ease-out) 80ms";
         marker.style.transition = previous < 0 || reduced.matches ? "none"
           : active > previous ? "bottom " + lead + ", top " + trail
           : "top " + lead + ", bottom " + trail;
