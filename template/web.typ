@@ -55,7 +55,7 @@
     ]
   ]
   #html.elem("div", attrs: (class: "sidebar-footer"))[
-    #html.elem("a", attrs: (class: "download-button panel-body", href: "vp-ne-vnp.pdf", download: "vp-ne-vnp.pdf"))[Download PDF]
+    #html.elem("a", attrs: (class: "download-button panel-body", href: "vp-ne-vnp.pdf"))[Download PDF]
     #html.elem("div", attrs: (class: "panel-controls"))[
       #icon-button("theme-toggle", "Toggle dark mode")
       #icon-link("source-link", "Source on GitHub", repository)
