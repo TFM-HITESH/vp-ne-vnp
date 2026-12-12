@@ -69,9 +69,9 @@
 // Marks an exercise as hard.
 #let hard = context {
   if target() == "html" {
-    html.elem("span", attrs: (class: "hard", title: "Hard exercise"))[♡]
+    html.elem("span", attrs: (class: "hard", title: "Hard exercise"))[♣]
   } else {
-    text(fill: line-orange)[♡]
+    text(fill: line-orange)[♣]
   }
 }
 
