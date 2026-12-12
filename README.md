@@ -64,3 +64,7 @@ Attribution-NonCommercial-NoDerivatives 4.0 International licence
 You may share it unchanged, with credit, for non-commercial purposes.
 The full terms are in [LICENSE](LICENSE). The fonts in `fonts/` keep their
 own licences.
+
+Anthropic and OpenAI are trademarks of their respective owners. This book is
+an independent work and is not affiliated with, sponsored by or endorsed by
+either company.

@@ -36,6 +36,7 @@
       #html.elem("div", attrs: (class: "colophon"))[
         #html.elem("p", edition)
         #html.elem("p", copyright-line)
+        #html.elem("p", attrs: (class: "trademark"), trademark-note)
       ]
     ]
   ]

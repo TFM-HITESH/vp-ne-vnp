@@ -9,4 +9,6 @@
   edition
   v(1.4em)
   copyright-line
+  v(1.4em)
+  block(width: 78%, trademark-note)
 })

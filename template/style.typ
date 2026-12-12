@@ -25,6 +25,7 @@
 #let book-author = "Hitesh Shivkumar"
 #let edition = "First edition, December 2026"
 #let copyright-line = [© 2026 Hitesh Shivkumar]
+#let trademark-note = [Anthropic and OpenAI are trademarks of their respective owners. This book is an independent work and is not affiliated with, sponsored by or endorsed by either company.]
 
 // Base text settings for every interior page.
 #let interior(body) = {

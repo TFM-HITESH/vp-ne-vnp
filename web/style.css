@@ -529,6 +529,7 @@ article .signature { text-align: right; margin-top: 1.5em; }
   color: var(--muted);
 }
 .home .colophon p { margin: 0.1rem 0; }
+.home .colophon .trademark { max-width: 24rem; margin-top: 0.9rem; font-size: 0.75rem; line-height: 1.5; }
 
 @media (max-width: 64rem) {
   .home { flex-direction: column; text-align: center; min-height: 0; gap: 2rem; }
