@@ -1,6 +1,7 @@
 // Page shell for the online edition: the contents sidebar and the reading
-// column. Chapters add themselves to `contents` as they are published.
+// column. The contents come from contents.typ.
 #import "style.typ": book-title, book-author
+#import "../contents.typ": front, parts
 
 // Build version, appended to asset URLs so browsers fetch fresh copies after
 // every deploy instead of reusing cached ones. Set by scripts/build-web.sh.
@@ -28,12 +29,6 @@
   else if it.has("body") { headings-in(it.body) }
   else { () }
 }
-
-// Chapters shown in the sidebar, in reading order: (file, label). The home
-// page is reached through the book title at the top of the sidebar.
-#let contents = (
-  ("preface.html", "Preface"),
-)
 
 #let icon-button(class, label, controls: none) = {
   let attrs = (class: "icon-button " + class, type: "button", "aria-label": label, title: label)
@@ -64,6 +59,28 @@
   }))
 }
 
+// One entry in the contents. Published pages are links; planned chapters are
+// listed without one, in a muted colour.
+#let contents-entry(entry, current, body) = {
+  let file = entry.at("file", default: none)
+  let label = {
+    if entry.at("number", default: none) != none {
+      html.elem("span", attrs: (class: "entry-number"), entry.number)
+    }
+    html.elem("span", attrs: (class: "entry-title"), entry.title)
+  }
+  if file == none {
+    html.elem("li", attrs: (class: "planned"), html.elem("span", attrs: (class: "entry", title: "Not yet published"), label))
+  } else {
+    let attrs = (class: "entry", href: file)
+    if file == current { attrs.insert("aria-current", "page") }
+    html.elem("li", {
+      html.elem("a", attrs: attrs, label)
+      if file == current { page-sections(body) }
+    })
+  }
+}
+
 #let sidebar(current, body) = html.elem("aside", attrs: (class: "sidebar", id: "sidebar"))[
   #html.elem("div", attrs: (class: "sidebar-title panel-body"))[
     #html.elem("a", attrs: (class: "book-title", href: "index.html"), book-title)
@@ -71,16 +88,18 @@
   ]
   #html.elem("hr", attrs: (class: "sidebar-rule panel-body"))
   #html.elem("nav", attrs: (class: "sidebar-nav panel-body", "aria-label": "Contents"))[
-    #html.elem("ol")[
-      #for (file, label) in contents {
-        let attrs = (href: file)
-        if file == current { attrs.insert("aria-current", "page") }
-        html.elem("li", {
-          html.elem("a", attrs: attrs, label)
-          if file == current { page-sections(body) }
+    #html.elem("ol", attrs: (class: "front-matter"), {
+      for page in front { contents-entry(page, current, body) }
+    })
+    #for part in parts {
+      html.elem("section", attrs: (class: "contents-part"), {
+        html.elem("p", attrs: (class: "part-label"), {
+          html.elem("span", attrs: (class: "part-number"), "Part " + part.number)
+          html.elem("span", attrs: (class: "part-title"), part.title)
         })
-      }
-    ]
+        html.elem("ol", { for chapter in part.chapters { contents-entry(chapter, current, body) } })
+      })
+    }
   ]
   #html.elem("div", attrs: (class: "sidebar-footer"))[
     #html.elem("div", attrs: (class: "footer-icons panel-body"))[

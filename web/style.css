@@ -136,6 +136,27 @@ html::-webkit-scrollbar { display: none; }
 .sidebar-nav a { color: var(--ink); text-decoration: none; transition: color 150ms var(--ease-out); }
 .sidebar-nav a:hover { color: var(--accent); }
 .sidebar-nav a[aria-current="page"] { color: var(--accent); font-weight: 700; }
+.sidebar-nav .entry { display: flex; gap: 0.5rem; }
+.entry-number { flex: none; min-width: 1.3rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sidebar-nav a[aria-current="page"] .entry-number { color: inherit; }
+/* Planned chapters: listed so the book's shape is visible, but not links. */
+.sidebar-nav li.planned .entry { color: color-mix(in srgb, var(--muted) 70%, var(--sidebar-bg)); cursor: default; }
+.sidebar-nav li.planned .entry-number { color: inherit; }
+.contents-part { margin-top: 1.4rem; }
+.part-label {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 0.45rem;
+  font-family: "TeX Gyre Heros", "Helvetica Neue", Arial, sans-serif;
+}
+.part-number {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.part-title { font-size: 0.92rem; font-weight: 700; color: var(--ink); }
 
 .sidebar-footer {
   position: relative;
