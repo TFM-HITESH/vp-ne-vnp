@@ -36,7 +36,7 @@ print.typ         print interior
 cover-wrap.typ    hardcover case wrap
 web.typ           website
 template/         page layout, typography, web page shell
-front/            cover, title page, copyright page
+front/            cover, title page, copyright page, preface
 chapters/         one folder per chapter, one file per section
 art/              cover and title-page artwork
 web/              website stylesheet

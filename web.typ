@@ -12,6 +12,8 @@
   "charis/Charis-BoldItalic.ttf",
   "ibm-plex-mono/IBMPlexMono-Regular.otf",
   "ibm-plex-mono/IBMPlexMono-Bold.otf",
+  "tex-gyre-heros/texgyreheros-regular.otf",
+  "tex-gyre-heros/texgyreheros-bold.otf",
 ) {
   asset("fonts/" + file.split("/").last(), read("fonts/" + file, encoding: none))
 }
@@ -36,5 +38,11 @@
         #html.elem("p", copyright-line)
       ]
     ]
+  ]
+]
+
+#site-page("preface.html", "Preface", current: "preface.html")[
+  #html.elem("article", attrs: (class: "column"))[
+    #include "front/preface.typ"
   ]
 ]

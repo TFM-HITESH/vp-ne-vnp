@@ -10,7 +10,13 @@
 
 #front-cover()
 #page(header: none, footer: none)[] // inside of the front cover
+// Front matter is numbered in roman numerals from the title page on.
+#counter(page).update(1)
 #title-page()
 #copyright-page()
+#[
+  #show: front-matter
+  #include "front/preface.typ"
+]
 
 #include "chapters/main.typ"

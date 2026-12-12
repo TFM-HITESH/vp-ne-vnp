@@ -9,7 +9,9 @@
 
 // Chapters shown in the sidebar, in reading order: (file, label). The home
 // page is reached through the book title at the top of the sidebar.
-#let contents = ()
+#let contents = (
+  ("preface.html", "Preface"),
+)
 
 #let sidebar(current) = html.elem("aside", attrs: (class: "sidebar"))[
   #html.elem("div", attrs: (class: "sidebar-header"))[

@@ -6,6 +6,8 @@
 @font-face { font-family: "Charis"; src: url("fonts/Charis-BoldItalic.ttf"); font-weight: 700; font-style: italic; }
 @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Regular.otf"); font-weight: 400; }
 @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Bold.otf"); font-weight: 700; }
+@font-face { font-family: "TeX Gyre Heros"; src: url("fonts/texgyreheros-regular.otf"); font-weight: 400; }
+@font-face { font-family: "TeX Gyre Heros"; src: url("fonts/texgyreheros-bold.otf"); font-weight: 700; }
 
 :root {
   --ink: #1d1f24;
@@ -96,6 +98,26 @@ main {
 }
 
 .column { max-width: 40rem; margin: 0 auto; }
+
+/* Book text: the same headings as the printed edition */
+article { font-size: 1.1rem; line-height: 1.65; }
+article p { margin: 0 0 1em; }
+article h2,
+article h3 {
+  font-family: "TeX Gyre Heros", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  color: var(--accent);
+}
+article h2 {
+  font-size: 2.2rem;
+  line-height: 1.2;
+  margin: 1rem 0 2rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--accent);
+}
+article h3 { font-size: 1.1rem; margin: 2.2rem 0 0.6rem; }
+article .signature { text-align: right; margin-top: 1.5em; }
+.hard { color: var(--orange); }
 
 /* Theme toggle, beside the book title */
 .sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
