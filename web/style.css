@@ -328,8 +328,12 @@ main {
   transform: scaleX(0);
   transform-origin: left;
 }
-.reading-progress:hover .progress-track { height: 8px; }
-.progress-segment:hover .progress-track { background: color-mix(in srgb, var(--muted) 40%, var(--paper)); }
+/* Only the segment under the pointer rises slightly and takes the accent. */
+.progress-segment:hover .progress-track,
+.progress-segment:focus-visible .progress-track {
+  height: 8px;
+  background: color-mix(in srgb, var(--accent) 30%, var(--paper));
+}
 
 /* Section preview, shown while a segment is hovered or focused. */
 .progress-preview {

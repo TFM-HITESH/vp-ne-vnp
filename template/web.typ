@@ -161,11 +161,7 @@
         var margin = parseFloat(getComputedStyle(h).scrollMarginTop) || 0;
         return Math.min(maxScroll, Math.max(0, h.getBoundingClientRect().top + scrollY - margin - 1));
       });
-      if (!bar) return;
-      bar.hidden = maxScroll < 40;
-      segments.forEach(function (a, i) {
-        a.style.flexGrow = Math.max(end(i) - starts[i], maxScroll * 0.04, 1);
-      });
+      if (bar) bar.hidden = maxScroll < 40;
     }
     function end(i) { return i + 1 < starts.length ? starts[i + 1] : maxScroll; }
 
@@ -339,9 +335,14 @@
 #let reading-progress(body) = {
   let sections = sections-in(body).filter(((h, rest)) => h.depth >= 2)
   if sections.len() == 0 { return none }
+  // Each segment's width follows the length of its section's text, so the
+  // bar is laid out once and never shifts after the page loads.
+  let lengths = sections.map(((h, rest)) => rest.map(plain).join(default: "").len())
+  let total = lengths.sum()
   html.elem("nav", attrs: (class: "reading-progress", "aria-label": "Sections of this page"), {
     for (n, (h, rest)) in sections.enumerate() {
-      html.elem("a", attrs: (class: "progress-segment", href: "#" + slug(h.body)), {
+      let grow = calc.max(lengths.at(n), total * 0.04)
+      html.elem("a", attrs: (class: "progress-segment", href: "#" + slug(h.body), style: "flex-grow: " + str(calc.round(grow))), {
         html.elem("span", attrs: (class: "progress-track"), html.elem("span", attrs: (class: "progress-fill")))
         html.elem("div", attrs: (class: "progress-preview", "aria-hidden": "true"), {
           html.elem("p", attrs: (class: "preview-count"), [Section #(n + 1) of #sections.len()])
