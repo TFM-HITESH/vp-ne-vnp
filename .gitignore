@@ -1,0 +1,6 @@
+# Generated outputs: rebuilt by scripts/build-all.sh and in CI.
+/build/
+/art/build/
+
+__pycache__/
+.DS_Store
