@@ -1,55 +1,56 @@
 # VP != VNP
 
-A textbook that starts from counting and ends with the two proofs, by
-Anthropic and by OpenAI, that VP is not equal to VNP. It is written for
-readers who can program but have never studied theoretical computer science.
+In November 2026, Anthropic and OpenAI each published a proof that VP is not
+equal to VNP, answering a question Leslie Valiant asked in 1979. This book
+builds everything needed to follow both proofs, starting from counting.
+Nothing is assumed beyond school algebra and some programming.
+
+It's published here a section at a time, as each one is finished.
 
 - **Read online:** https://tfm-hitesh.github.io/vp-ne-vnp/
-- **Download the PDF:** https://tfm-hitesh.github.io/vp-ne-vnp/vp-ne-vnp.pdf
+- **PDF:** https://tfm-hitesh.github.io/vp-ne-vnp/vp-ne-vnp.pdf
 
-The book is being published section by section as each one is reviewed.
+## Building
 
-## How the book is built
+The book is written in [Typst](https://typst.app). One source produces all
+three editions:
 
-Everything is generated from one [Typst](https://typst.app) source. There are
-three outputs:
-
-| Output | Entry file | Command |
+| Edition | Source | Script |
 |---|---|---|
 | Reading PDF, with cover | `book.typ` | `scripts/build-pdf.sh` |
-| Print files for Pothi (CMYK interior and hardcover case wrap) | `print.typ`, `cover-wrap.typ` | `scripts/build-pothi.sh` |
-| Online edition | `web.typ` | `scripts/build-web.sh` |
+| Print files for Pothi: CMYK interior and hardcover case wrap | `print.typ`, `cover-wrap.typ` | `scripts/build-pothi.sh` |
+| Website | `web.typ` | `scripts/build-web.sh` |
 
-`scripts/build-all.sh` builds all of them into `build/`. Every push to `main`
-rebuilds the book and publishes the online edition to GitHub Pages; tagging a
-commit `vX.Y` also attaches the PDFs to a GitHub release.
+`scripts/build-all.sh` builds everything into `build/`. Every push to `main`
+rebuilds the book and updates the website, and tagged releases (`vX.Y`) come
+with the PDFs attached.
 
-### Requirements
-
-- Typst 0.15.1 (the online edition uses Typst's experimental HTML and bundle export)
-- Python 3 with `cairocffi`, for the artwork
-- Ghostscript and `pdfinfo` (poppler-utils), for the print files
+You'll need Typst 0.15.1, Python 3 with `cairocffi` for the artwork, and
+Ghostscript and poppler-utils for the print files.
 
 ## Layout
 
 ```
 book.typ          reading edition
-print.typ         Pothi interior
-cover-wrap.typ    Pothi hardcover case wrap
-web.typ           online edition
-template/         page layout, typography and the web page shell
+print.typ         print interior
+cover-wrap.typ    hardcover case wrap
+web.typ           website
+template/         page layout, typography, web page shell
 front/            cover, title page, copyright page
 chapters/         one folder per chapter, one file per section
-art/              generator for the cover and title-page artwork
-web/              stylesheet for the online edition
-fonts/            Charis and IBM Plex Mono, under the SIL Open Font License
+art/              cover and title-page artwork
+web/              website stylesheet
+fonts/            Charis and IBM Plex Mono (SIL Open Font License)
 scripts/          build scripts
 ```
 
-## Print specification
+## Print edition
 
-7 × 9 in trim, full colour on coated paper, hardcover, printed on demand by
-[Pothi](https://pothi.com). The case wrap follows Pothi's formula: width =
-0.787 + 7.276 + spine + 7.276 + 0.787 in, spine = 0.157 + 0.001968 × pages in,
-height = 10.968 in. `scripts/build-pothi.sh` measures the interior and sizes
-the spine automatically.
+A 7 × 9 inch hardcover, printed in full colour on coated paper by
+[Pothi](https://pothi.com). The case wrap follows Pothi's formula:
+
+- width = 0.787 + 7.276 + spine + 7.276 + 0.787 in
+- spine = 0.157 + 0.001968 × pages in
+- height = 10.968 in
+
+`scripts/build-pothi.sh` counts the interior pages and sizes the spine to match.
