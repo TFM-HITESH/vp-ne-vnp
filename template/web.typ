@@ -2,6 +2,11 @@
 // column. Chapters add themselves to `contents` as they are published.
 #import "style.typ": book-title, book-author
 
+// Build version, appended to asset URLs so browsers fetch fresh copies after
+// every deploy instead of reusing cached ones. Set by scripts/build-web.sh.
+#let version = sys.inputs.at("version", default: "dev")
+#let versioned(url) = url + "?v=" + version
+
 // Chapters shown in the sidebar, in reading order: (file, label). The home
 // page is reached through the book title at the top of the sidebar.
 #let contents = ()
@@ -53,7 +58,7 @@
 
 #let site-page(path, title, current: none, body) = document(path, title: title)[
   #html.script(theme-script)
-  #html.elem("link", attrs: (rel: "stylesheet", href: "style.css"))
+  #html.elem("link", attrs: (rel: "stylesheet", href: versioned("style.css")))
   #sidebar(current)
   #html.elem("main", body)
 ]

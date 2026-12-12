@@ -8,7 +8,9 @@ step "Checking the artwork and the reading PDF"
 
 step "Typesetting the web pages"
 rm -rf "$BUILD/site"
-"${TYPST[@]}" --features html,bundle --format bundle web.typ "$BUILD/site" 2>&1 \
+# Tag asset URLs with the commit so browsers reload them after each deploy.
+version=$(git rev-parse --short HEAD 2>/dev/null || date +%s)
+"${TYPST[@]}" --features html,bundle --format bundle --input version="$version" web.typ "$BUILD/site" 2>&1 \
   | grep -v -e 'bundle export is experimental' -e '= hint:' -e '^$' || true
 
 step "Adding the PDF download"

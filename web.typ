@@ -1,7 +1,7 @@
 // The online edition, built with Typst's bundle export: one HTML page per
 // part of the book plus the stylesheet, fonts and cover image they use.
 #import "template/style.typ": *
-#import "template/web.typ": site-page
+#import "template/web.typ": site-page, versioned
 #import "front/cover.typ": front-cover
 
 #asset("style.css", read("web/style.css"))
@@ -24,7 +24,7 @@
 
 #site-page("index.html", book-title, current: "index.html")[
   #html.elem("div", attrs: (class: "home"))[
-    #html.elem("img", attrs: (class: "cover", src: "img/cover.png", alt: "Cover of " + book-title))
+    #html.elem("img", attrs: (class: "cover", src: versioned("img/cover.png"), alt: "Cover of " + book-title))
     #html.elem("div")[
       #html.elem("h1", book-title)
       #html.elem("p", attrs: (class: "author"), book-author)
