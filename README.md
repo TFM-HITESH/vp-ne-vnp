@@ -40,7 +40,8 @@ front/            cover, title page, copyright page
 chapters/         one folder per chapter, one file per section
 art/              cover and title-page artwork
 web/              website stylesheet
-fonts/            Charis and IBM Plex Mono (SIL Open Font License)
+fonts/            Charis, IBM Plex Mono (SIL Open Font License) and
+                  TeX Gyre Heros (GUST Font License)
 scripts/          build scripts
 ```
 
