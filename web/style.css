@@ -20,21 +20,21 @@
 
 /* Dark colours: chosen explicitly, or following the system when no choice is saved. */
 :root[data-theme="dark"] {
-  --ink: #e4e7f2;
-  --muted: #9aa1b8;
-  --paper: #0b1026;
-  --rule: #252c4d;
+  --ink: #e6e6e6;
+  --muted: #a0a0a0;
+  --paper: #1a1a1a;
+  --rule: #303030;
   --accent: #b4c4ff;
-  --sidebar-bg: #0f1531;
+  --sidebar-bg: #212121;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ink: #e4e7f2;
-    --muted: #9aa1b8;
-    --paper: #0b1026;
-    --rule: #252c4d;
+    --ink: #e6e6e6;
+    --muted: #a0a0a0;
+    --paper: #1a1a1a;
+    --rule: #303030;
     --accent: #b4c4ff;
-    --sidebar-bg: #0f1531;
+    --sidebar-bg: #212121;
   }
 }
 
