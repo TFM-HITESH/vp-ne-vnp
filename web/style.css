@@ -77,7 +77,12 @@ body {
 
 a { color: var(--accent); }
 
-/* Scrollbars: a thin thumb on a clear track, with no arrow buttons. */
+/* The page itself shows no scrollbar: the reading-progress bar and the
+   outline show the reader's place instead. Scrolling is unchanged. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+/* Inner scrollbars: a thin thumb on a clear track, with no arrow buttons. */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-button { display: none; }
@@ -246,7 +251,7 @@ html.switching-theme main { view-transition-name: none; }
    just crossfade, and nothing is resized. Scrolling to a section glides. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  html, main { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; }
   main { view-transition-name: page; }
   ::view-transition-group(page) { animation: none; }
   ::view-transition-old(page),
@@ -269,19 +274,123 @@ html.switching-theme main { view-transition-name: none; }
 }
 
 main {
+  --pad-top: 3rem;
+  --pad-x: 2rem;
   flex: 1;
   min-width: 0;
-  padding: 3rem 2rem 5rem;
+  padding: var(--pad-top) var(--pad-x) 5rem;
 }
-main:focus { outline: none; }
 
-/* On wide screens the panels stay fixed and only the text column scrolls,
-   so its scrollbar sits beside the text and the outline box can meet the
-   edge of the window. */
-@media (min-width: 52.01rem) {
-  body { height: 100vh; overflow: hidden; }
-  main { box-sizing: border-box; height: 100vh; overflow-y: auto; }
+/* Reading progress, across the top of the text column. Each section is a
+   rounded segment, with a generous invisible hit area below it. */
+.reading-progress {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  gap: 6px;
+  margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-x)) calc(var(--pad-top) - 18px);
+  padding: 8px var(--pad-x) 0;
 }
+.reading-progress[hidden] { display: none; }
+/* A band of page colour behind the bar, fading out below it, so text
+   scrolling underneath doesn't show through. */
+.reading-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 32px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(var(--paper) 22px, transparent);
+}
+.progress-segment {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 14px;
+  height: 18px;
+  text-decoration: none;
+  color: inherit;
+}
+.progress-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--muted) 24%, var(--paper));
+  border-radius: 999px;
+  transition: height 220ms var(--ease-out), background-color 150ms ease;
+}
+.progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.reading-progress:hover .progress-track { height: 8px; }
+.progress-segment:hover .progress-track { background: color-mix(in srgb, var(--muted) 40%, var(--paper)); }
+
+/* Section preview, shown while a segment is hovered or focused. */
+.progress-preview {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 22rem;
+  max-width: 80vw;
+  box-sizing: border-box;
+  padding: 0.9rem 1.1rem 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -6px);
+  transition: opacity 160ms ease, transform 260ms var(--ease-out), visibility 160ms;
+}
+.progress-segment:first-child .progress-preview { left: 0; transform: translate(0, -6px); }
+.progress-segment:last-child .progress-preview { left: auto; right: 0; transform: translate(0, -6px); }
+.progress-segment:hover .progress-preview,
+.progress-segment:focus-visible .progress-preview {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-delay: 120ms;
+}
+.progress-segment:first-child:hover .progress-preview,
+.progress-segment:first-child:focus-visible .progress-preview,
+.progress-segment:last-child:hover .progress-preview,
+.progress-segment:last-child:focus-visible .progress-preview { transform: translate(0, 0); }
+.preview-count {
+  margin: 0 0 0.2rem;
+  font-family: "TeX Gyre Heros", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.preview-title {
+  margin: 0 0 0.5rem;
+  font-family: "TeX Gyre Heros", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.preview-text {
+  max-height: 8.2em;
+  overflow: hidden;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent);
+  mask-image: linear-gradient(to bottom, black 65%, transparent);
+}
+.preview-text p { margin: 0 0 0.6em; }
 
 .column { max-width: 40rem; margin: 0 auto; }
 
@@ -474,5 +583,5 @@ article .signature { text-align: right; margin-top: 1.5em; }
   .download-button { margin: 0; flex: 1; }
   .sidebar-footer .panel-controls { flex: none; }
   .sidebar .panel-toggle { display: none; }
-  main { padding: 2rem 1.2rem 4rem; }
+  main { --pad-top: 2rem; --pad-x: 1.2rem; padding-bottom: 4rem; }
 }

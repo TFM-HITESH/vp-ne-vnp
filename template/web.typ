@@ -109,31 +109,56 @@
     button.title = button.getAttribute("aria-label");
   }
 
-  // On wide screens the text column scrolls on its own (see the stylesheet);
-  // on narrow ones the whole window scrolls.
-  function scroller() {
-    var main = document.querySelector("main");
-    return main && getComputedStyle(main).overflowY === "auto" ? main : document.scrollingElement;
-  }
-  function onScroll(type, handler) {
-    var main = document.querySelector("main");
-    addEventListener(type, handler, { passive: true });
-    if (main) main.addEventListener(type, handler, { passive: true });
-  }
-
-  function highlightSections() {
-    var links = Array.prototype.slice.call(document.querySelectorAll(".page-toc a"));
-    if (!links.length) return;
-    var heads = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+  // Section tracking. "On this page" and the reading-progress bar are both
+  // typeset from the headings; this only measures the page and updates them:
+  // which section is being read, and how far through each one the reader is.
+  function trackSections() {
+    function all(selector) { return Array.prototype.slice.call(document.querySelectorAll(selector)); }
+    var outline = all(".page-toc a"), segments = all(".progress-segment");
+    var source = outline.length ? outline : segments;
+    if (!source.length) return;
+    var heads = source.map(function (a) { return document.getElementById(a.hash.slice(1)); });
     var marker = document.querySelector(".page-toc-marker");
+    var bar = document.querySelector(".reading-progress");
+    var fills = segments.map(function (a) { return a.querySelector(".progress-fill"); });
+    var offset = 120, starts = [], maxScroll = 0;
     var current = -1, locked = false, unlock = null;
+
+    // Each section owns the stretch of scrolling from its heading reaching
+    // the top of the window to the next heading doing so.
+    function measure() {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      starts = heads.map(function (h, i) {
+        if (i === 0 || !h) return 0;
+        // Measured from where a jump to the section leaves its heading, so a
+        // section chosen from either list starts empty.
+        var margin = parseFloat(getComputedStyle(h).scrollMarginTop) || 0;
+        return Math.min(maxScroll, Math.max(0, h.getBoundingClientRect().top + scrollY - margin - 1));
+      });
+      if (!bar) return;
+      bar.hidden = maxScroll < 40;
+      segments.forEach(function (a, i) {
+        a.style.flexGrow = Math.max(end(i) - starts[i], maxScroll * 0.04, 1);
+      });
+    }
+    function end(i) { return i + 1 < starts.length ? starts[i + 1] : maxScroll; }
+
+    function fill() {
+      fills.forEach(function (f, i) {
+        var length = end(i) - starts[i];
+        var t = length > 0 ? (scrollY - starts[i]) / length : (scrollY >= end(i) ? 1 : 0);
+        f.style.transform = "scaleX(" + Math.min(1, Math.max(0, t)) + ")";
+      });
+    }
+
     function show(active) {
       if (active === current) return;
       var previous = current;
       current = active;
-      links.forEach(function (a, i) { a.classList.toggle("active", i === active); });
-      if (marker) {
-        var a = links[active], list = marker.parentNode;
+      outline.forEach(function (a, i) { a.classList.toggle("active", i === active); });
+      segments.forEach(function (a, i) { a.classList.toggle("current", i === active); });
+      if (marker && outline.length) {
+        var a = outline[active], list = marker.parentNode;
         var top = a.offsetTop, bottom = list.clientHeight - a.offsetTop - a.offsetHeight;
         // The leading end stretches to the new section first, then the
         // trailing end follows with a slight spring, so the line flows.
@@ -145,59 +170,46 @@
         marker.style.bottom = bottom + "px";
       }
     }
+
     function update() {
+      fill();
       if (locked) return;
       var active = 0;
-      heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top <= 120) active = i; });
-      var s = scroller();
-      if (s.scrollTop + s.clientHeight >= s.scrollHeight - 2) active = heads.length - 1;
+      heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top <= offset) active = i; });
+      if (scrollY >= maxScroll - 2) active = heads.length - 1;
       show(active);
     }
-    // A clicked section stays highlighted while the page scrolls to it, even
-    // if a short section at the end means it can't reach the top.
+
+    // A section chosen from either list stays highlighted while the page
+    // scrolls to it, even if it sits too near the end to reach the top.
     function release() { locked = false; clearTimeout(unlock); }
-    links.forEach(function (a, i) {
+    outline.concat(segments).forEach(function (a) {
       a.addEventListener("click", function () {
-        show(i);
+        show(source.findIndex(function (s) { return s.hash === a.hash; }));
         locked = true;
         clearTimeout(unlock);
         unlock = setTimeout(release, 1000);
       });
     });
-    onScroll("scrollend", function () { if (locked) { clearTimeout(unlock); unlock = setTimeout(release, 50); } });
+    addEventListener("scrollend", function () { if (locked) { clearTimeout(unlock); unlock = setTimeout(release, 50); } });
     addEventListener("wheel", release, { passive: true });
     addEventListener("touchstart", release, { passive: true });
     addEventListener("keydown", release);
-    // Opened at a section's link: that section stays highlighted, even if
-    // it sits too near the end to reach the top, until the reader scrolls.
-    var linked = links.findIndex(function (a) { return a.hash === location.hash; });
+    var linked = source.findIndex(function (a) { return a.hash === location.hash; });
     if (linked >= 0) { show(linked); locked = true; }
+
     var queued = false;
-    onScroll("scroll", function () {
+    function schedule() {
       if (queued) return;
       queued = true;
       requestAnimationFrame(function () { queued = false; update(); });
-    });
-    update();
-  }
-
-  // Browsers restore the window's scroll position on Back and Forward, but
-  // not a column's, so the text column's position is kept here.
-  function keepScrollPosition() {
-    var main = document.querySelector("main");
-    if (!main) return;
-    var key = "scroll:" + location.pathname;
-    var nav = performance.getEntriesByType("navigation")[0];
-    if (nav && nav.type === "back_forward" && !location.hash) {
-      var saved = null;
-      try { saved = sessionStorage.getItem(key); } catch (e) {}
-      if (saved) main.scrollTo({ top: +saved, behavior: "instant" });
     }
-    addEventListener("pagehide", function () {
-      try { sessionStorage.setItem(key, String(main.scrollTop)); } catch (e) {}
-    });
-    // Let the arrow keys, Page Down and the space bar scroll the text.
-    if (scroller() === main && !location.hash) main.focus({ preventScroll: true });
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", function () { measure(); schedule(); });
+    if (document.fonts) document.fonts.ready.then(function () { measure(); schedule(); });
+    addEventListener("load", function () { measure(); schedule(); });
+    measure();
+    update();
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -215,8 +227,7 @@
       });
     });
 
-    keepScrollPosition();
-    highlightSections();
+    trackSections();
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { root.classList.add("animated"); });
     });
@@ -260,6 +271,77 @@
   ]
 }
 
+// Each section of a page with the content that follows its heading, up to
+// the next heading.
+#let sections-in(it) = {
+  if type(it) != content { return () }
+  if it.has("children") and it.children.any(c => type(c) == content and c.func() == heading) {
+    let out = ()
+    let current = none
+    let rest = ()
+    for c in it.children {
+      if type(c) == content and c.func() == heading {
+        if current != none { out.push((current, rest)) }
+        current = c
+        rest = ()
+      } else if current != none {
+        rest.push(c)
+      }
+    }
+    if current != none { out.push((current, rest)) }
+    return out
+  }
+  if it.has("children") {
+    for c in it.children {
+      let found = sections-in(c)
+      if found.len() > 0 { return found }
+    }
+    return ()
+  }
+  if it.has("body") { return sections-in(it.body) }
+  ()
+}
+
+// The opening paragraphs of a section, for its preview.
+#let opening(rest, count: 2) = {
+  let paragraphs = ()
+  let current = ()
+  for c in rest + (parbreak(),) {
+    if type(c) == content and c.func() == parbreak {
+      if current.any(x => type(x) == content and x.func() != [ ].func()) { paragraphs.push(current.join()) }
+      current = ()
+    } else if type(c) == content and c.func() != heading {
+      current.push(c)
+    }
+  }
+  paragraphs.slice(0, calc.min(count, paragraphs.len()))
+}
+
+// Reading progress: a bar across the top of the text, in one segment per
+// section, each filling as that section is read. Hovering a segment shows a
+// preview of the section; clicking it goes there.
+#let reading-progress(body) = {
+  let sections = sections-in(body).filter(((h, rest)) => h.depth >= 2)
+  if sections.len() == 0 { return none }
+  html.elem("nav", attrs: (class: "reading-progress", "aria-label": "Sections of this page"), {
+    for (n, (h, rest)) in sections.enumerate() {
+      html.elem("a", attrs: (class: "progress-segment", href: "#" + slug(h.body)), {
+        html.elem("span", attrs: (class: "progress-track"), html.elem("span", attrs: (class: "progress-fill")))
+        html.elem("div", attrs: (class: "progress-preview", "aria-hidden": "true"), {
+          html.elem("p", attrs: (class: "preview-count"), [Section #(n + 1) of #sections.len()])
+          html.elem("p", attrs: (class: "preview-title"), h.body)
+          // The whole segment is a link, so links inside the preview are
+          // shown as plain text.
+          html.elem("div", attrs: (class: "preview-text"), {
+            show link: it => it.body
+            for p in opening(rest) { html.elem("p", p) }
+          })
+        })
+      })
+    }
+  })
+}
+
 #let site-page(path, title, current: none, body) = document(path, title: title)[
   // Every heading gets an id, so each section has its own link.
   #show heading: it => {
@@ -271,6 +353,6 @@
   #html.script(shell-script)
   #html.elem("link", attrs: (rel: "stylesheet", href: versioned("style.css")))
   #sidebar(current)
-  #html.elem("main", attrs: (tabindex: "-1"), body)
+  #html.elem("main", { reading-progress(body); body })
   #page-toc(body)
 ]
