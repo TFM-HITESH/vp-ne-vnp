@@ -55,3 +55,12 @@ A 7 × 9 inch hardcover, printed in full colour on coated paper by
 - height = 10.968 in
 
 `scripts/build-pothi.sh` counts the interior pages and sizes the spine to match.
+
+## License
+
+The book is licensed under the Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International licence
+([CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)).
+You may share it unchanged, with credit, for non-commercial purposes.
+The full terms are in [LICENSE](LICENSE). The fonts in `fonts/` keep their
+own licences.
