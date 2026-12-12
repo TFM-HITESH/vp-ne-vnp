@@ -23,16 +23,18 @@
 ]
 
 #site-page("index.html", book-title, current: "index.html")[
-  #html.elem("div", attrs: (class: "column home"))[
+  #html.elem("div", attrs: (class: "home"))[
     #html.elem("img", attrs: (class: "cover", src: "img/cover.png", alt: "Cover of " + book-title))
-    #html.elem("h1", book-title)
-    #html.elem("p", attrs: (class: "author"), book-author)
-    #html.elem("p", attrs: (class: "actions"))[
-      #html.elem("a", attrs: (href: "vp-ne-vnp.pdf"))[Download the PDF]
-    ]
-    #html.elem("div", attrs: (class: "colophon"))[
-      #html.elem("p", edition)
-      #html.elem("p", copyright-line)
+    #html.elem("div")[
+      #html.elem("h1", book-title)
+      #html.elem("p", attrs: (class: "author"), book-author)
+      #html.elem("p", attrs: (class: "actions"))[
+        #html.elem("a", attrs: (href: "vp-ne-vnp.pdf"))[Download the PDF]
+      ]
+      #html.elem("div", attrs: (class: "colophon"))[
+        #html.elem("p", edition)
+        #html.elem("p", copyright-line)
+      ]
     ]
   ]
 ]

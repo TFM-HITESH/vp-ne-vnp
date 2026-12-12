@@ -18,8 +18,17 @@
   --sidebar-width: 17rem;
 }
 
+/* Dark colours: chosen explicitly, or following the system when no choice is saved. */
+:root[data-theme="dark"] {
+  --ink: #e4e7f2;
+  --muted: #9aa1b8;
+  --paper: #0b1026;
+  --rule: #252c4d;
+  --accent: #b4c4ff;
+  --sidebar-bg: #0f1531;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --ink: #e4e7f2;
     --muted: #9aa1b8;
     --paper: #0b1026;
@@ -27,7 +36,6 @@
     --accent: #b4c4ff;
     --sidebar-bg: #0f1531;
   }
-  .home .cover { outline: 1px solid var(--rule); }
 }
 
 * { box-sizing: border-box; }
@@ -89,39 +97,72 @@ main {
 
 .column { max-width: 40rem; margin: 0 auto; }
 
-/* Landing page */
-.home { text-align: center; }
+/* Theme toggle, beside the book title */
+.sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.theme-toggle:hover { color: var(--accent); background: var(--rule); }
+
+/* Landing page: the cover beside the title, filling the screen */
+.home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  min-height: calc(100vh - 8rem);
+}
 .home .cover {
-  width: min(22rem, 80vw);
-  box-shadow: 0 12px 40px rgba(11, 16, 38, 0.35);
+  width: clamp(16rem, 30vw, 28rem);
+  flex: none;
+  box-shadow: 0 16px 48px rgba(11, 16, 38, 0.35);
   border-radius: 3px;
+  outline: 1px solid var(--rule);
 }
 .home h1 {
   font-family: "IBM Plex Mono", monospace;
-  font-size: 2.6rem;
-  margin: 2.2rem 0 0.2rem;
+  font-size: clamp(2.4rem, 4.5vw, 4.2rem);
+  line-height: 1.05;
+  margin: 0 0 0.6rem;
   color: var(--accent);
 }
 .home .author {
   font-family: "IBM Plex Mono", monospace;
+  font-size: clamp(1rem, 1.4vw, 1.3rem);
   color: var(--muted);
-  margin: 0 0 2rem;
+  margin: 0 0 2.4rem;
 }
+.home .actions { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 0; }
 .home .actions a {
-  display: inline-block;
   font-family: "IBM Plex Mono", monospace;
-  font-size: 0.85rem;
-  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+  padding: 0.7rem 1.4rem;
   border: 1px solid var(--accent);
   border-radius: 3px;
   text-decoration: none;
 }
 .home .colophon {
-  margin-top: 3rem;
-  font-size: 0.8rem;
+  margin-top: 2.8rem;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 .home .colophon p { margin: 0.1rem 0; }
+
+@media (max-width: 64rem) {
+  .home { flex-direction: column; text-align: center; min-height: 0; gap: 2rem; }
+  .home .cover { width: min(20rem, 75vw); }
+  .home .actions { justify-content: center; }
+}
 
 @media (max-width: 52rem) {
   body { display: block; }
