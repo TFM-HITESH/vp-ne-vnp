@@ -7,6 +7,19 @@
 #let version = sys.inputs.at("version", default: "dev")
 #let versioned(url) = url + "?v=" + version
 
+// Plain text of a piece of content, for building heading ids.
+#let plain(it) = {
+  if type(it) == str { it }
+  else if it.has("text") { it.text }
+  else if it.has("children") { it.children.map(plain).join() }
+  else if it.has("body") { plain(it.body) }
+  else if it.func() == [ ].func() { " " }
+  else { "" }
+}
+
+// URL fragment for a heading, e.g. "About This Book" -> "about-this-book".
+#let slug(body) = lower(plain(body)).replace(regex("[^a-z0-9]+"), "-").trim("-")
+
 // Chapters shown in the sidebar, in reading order: (file, label). The home
 // page is reached through the book title at the top of the sidebar.
 #let contents = (
@@ -58,9 +71,69 @@
 })();
 ```.text
 
+// Every heading inside a piece of content, in order.
+#let headings-in(it) = {
+  if type(it) != content { () }
+  else if it.func() == heading { (it,) }
+  else if it.has("children") { it.children.map(headings-in).flatten() }
+  else if it.has("body") { headings-in(it.body) }
+  else { () }
+}
+
+// "On this page": the page's sections, listed beside the text. The list is
+// typeset here from the headings; the script only highlights the section
+// currently being read.
+#let page-toc(body) = {
+  let sections = headings-in(body).filter(h => h.depth >= 2)
+  if sections.len() < 2 { return none }
+  html.elem("aside", attrs: (class: "page-toc-wrap"))[
+    #html.elem("nav", attrs: (class: "page-toc", "aria-label": "On this page"))[
+      #html.elem("p", attrs: (class: "page-toc-title"))[On this page]
+      #html.elem("ol")[
+        #for h in sections {
+          let attrs = if h.depth > 2 { (class: "sub") } else { (:) }
+          html.elem("li", attrs: attrs, html.elem("a", attrs: (href: "#" + slug(h.body)), h.body))
+        }
+      ]
+    ]
+  ]
+}
+
+#let page-toc-script = ```js
+document.addEventListener("DOMContentLoaded", function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll(".page-toc a"));
+  if (!links.length) return;
+  var heads = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+  function update() {
+    var active = 0;
+    heads.forEach(function (h, i) {
+      if (h && h.getBoundingClientRect().top <= 120) active = i;
+    });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) active = heads.length - 1;
+    links.forEach(function (a, i) { a.classList.toggle("active", i === active); });
+  }
+  var queued = false;
+  window.addEventListener("scroll", function () {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; update(); });
+  }, { passive: true });
+  update();
+});
+```.text
+
 #let site-page(path, title, current: none, body) = document(path, title: title)[
+  // Every heading gets an id, so each section has its own link.
+  #show heading: it => {
+    let id = slug(it.body)
+    html.elem("h" + str(it.level + 1), attrs: (id: id))[
+      #it.body#html.elem("a", attrs: (class: "anchor", href: "#" + id, "aria-label": "Link to this section"))[\#]
+    ]
+  }
   #html.script(theme-script)
+  #html.script(page-toc-script)
   #html.elem("link", attrs: (rel: "stylesheet", href: versioned("style.css")))
   #sidebar(current)
   #html.elem("main", body)
+  #page-toc(body)
 ]
