@@ -109,6 +109,18 @@
     button.title = button.getAttribute("aria-label");
   }
 
+  // On wide screens the text column scrolls on its own (see the stylesheet);
+  // on narrow ones the whole window scrolls.
+  function scroller() {
+    var main = document.querySelector("main");
+    return main && getComputedStyle(main).overflowY === "auto" ? main : document.scrollingElement;
+  }
+  function onScroll(type, handler) {
+    var main = document.querySelector("main");
+    addEventListener(type, handler, { passive: true });
+    if (main) main.addEventListener(type, handler, { passive: true });
+  }
+
   function highlightSections() {
     var links = Array.prototype.slice.call(document.querySelectorAll(".page-toc a"));
     if (!links.length) return;
@@ -137,7 +149,8 @@
       if (locked) return;
       var active = 0;
       heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top <= 120) active = i; });
-      if (innerHeight + scrollY >= document.body.scrollHeight - 2) active = heads.length - 1;
+      var s = scroller();
+      if (s.scrollTop + s.clientHeight >= s.scrollHeight - 2) active = heads.length - 1;
       show(active);
     }
     // A clicked section stays highlighted while the page scrolls to it, even
@@ -151,16 +164,40 @@
         unlock = setTimeout(release, 1000);
       });
     });
-    addEventListener("scrollend", function () { if (locked) { clearTimeout(unlock); unlock = setTimeout(release, 50); } });
+    onScroll("scrollend", function () { if (locked) { clearTimeout(unlock); unlock = setTimeout(release, 50); } });
     addEventListener("wheel", release, { passive: true });
     addEventListener("touchstart", release, { passive: true });
+    addEventListener("keydown", release);
+    // Opened at a section's link: that section stays highlighted, even if
+    // it sits too near the end to reach the top, until the reader scrolls.
+    var linked = links.findIndex(function (a) { return a.hash === location.hash; });
+    if (linked >= 0) { show(linked); locked = true; }
     var queued = false;
-    addEventListener("scroll", function () {
+    onScroll("scroll", function () {
       if (queued) return;
       queued = true;
       requestAnimationFrame(function () { queued = false; update(); });
-    }, { passive: true });
+    });
     update();
+  }
+
+  // Browsers restore the window's scroll position on Back and Forward, but
+  // not a column's, so the text column's position is kept here.
+  function keepScrollPosition() {
+    var main = document.querySelector("main");
+    if (!main) return;
+    var key = "scroll:" + location.pathname;
+    var nav = performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "back_forward" && !location.hash) {
+      var saved = null;
+      try { saved = sessionStorage.getItem(key); } catch (e) {}
+      if (saved) main.scrollTo({ top: +saved, behavior: "instant" });
+    }
+    addEventListener("pagehide", function () {
+      try { sessionStorage.setItem(key, String(main.scrollTop)); } catch (e) {}
+    });
+    // Let the arrow keys, Page Down and the space bar scroll the text.
+    if (scroller() === main && !location.hash) main.focus({ preventScroll: true });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -178,6 +215,7 @@
       });
     });
 
+    keepScrollPosition();
     highlightSections();
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { root.classList.add("animated"); });
@@ -233,6 +271,6 @@
   #html.script(shell-script)
   #html.elem("link", attrs: (rel: "stylesheet", href: versioned("style.css")))
   #sidebar(current)
-  #html.elem("main", body)
+  #html.elem("main", attrs: (tabindex: "-1"), body)
   #page-toc(body)
 ]

@@ -246,7 +246,7 @@ html.switching-theme main { view-transition-name: none; }
    just crossfade, and nothing is resized. Scrolling to a section glides. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  html { scroll-behavior: smooth; }
+  html, main { scroll-behavior: smooth; }
   main { view-transition-name: page; }
   ::view-transition-group(page) { animation: none; }
   ::view-transition-old(page),
@@ -272,6 +272,15 @@ main {
   flex: 1;
   min-width: 0;
   padding: 3rem 2rem 5rem;
+}
+main:focus { outline: none; }
+
+/* On wide screens the panels stay fixed and only the text column scrolls,
+   so its scrollbar sits beside the text and the outline box can meet the
+   edge of the window. */
+@media (min-width: 52.01rem) {
+  body { height: 100vh; overflow: hidden; }
+  main { box-sizing: border-box; height: 100vh; overflow-y: auto; }
 }
 
 .column { max-width: 40rem; margin: 0 auto; }
