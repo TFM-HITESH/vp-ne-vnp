@@ -17,7 +17,20 @@
   --accent: #23317F;
   --orange: #E0703F;
   --sidebar-bg: #f6f7fb;
+  --inverse-bg: #212121;
+  --inverse-ink: #e6e6e6;
+  --inverse-muted: #a0a0a0;
+  --inverse-accent: #b4c4ff;
   --sidebar-width: 17rem;
+  --toc-width: 13rem;
+  --rail-width: 3.2rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --icon-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+  --icon-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E");
+  --icon-chevrons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m11 17-5-5 5-5M18 17l-5-5 5-5'/%3E%3C/svg%3E");
+  --icon-flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.3 2a6 6 0 0 0 3.6-1.2A1 1 0 0 1 20 3.6v9.4a1 1 0 0 1-.4.8A6 6 0 0 1 16 15c-3 0-5-2-7.3-2a6 6 0 0 0-4.3 1.6'/%3E%3C/svg%3E");
+  --icon-github: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3'/%3E%3C/svg%3E");
+  --icon-download: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3C/svg%3E");
 }
 
 /* Dark colours: chosen explicitly, or following the system when no choice is saved. */
@@ -28,6 +41,10 @@
   --rule: #303030;
   --accent: #b4c4ff;
   --sidebar-bg: #212121;
+  --inverse-bg: #f6f7fb;
+  --inverse-ink: #1d1f24;
+  --inverse-muted: #5b6070;
+  --inverse-accent: #23317F;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -37,6 +54,10 @@
     --rule: #303030;
     --accent: #b4c4ff;
     --sidebar-bg: #212121;
+    --inverse-bg: #f6f7fb;
+    --inverse-ink: #1d1f24;
+    --inverse-muted: #5b6070;
+    --inverse-accent: #23317F;
   }
 }
 
@@ -56,18 +77,24 @@ body {
 
 a { color: var(--accent); }
 
+/* Contents sidebar: title, contents, and a footer with the PDF download,
+   the theme switch and the collapse button. */
 .sidebar {
   width: var(--sidebar-width);
   flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   background: var(--sidebar-bg);
   border-right: 1px solid var(--rule);
-  padding: 2rem 1.4rem;
+  padding: 2rem 1.4rem 1.2rem;
   position: sticky;
   top: 0;
   height: 100vh;
-  overflow-y: auto;
+  overflow: hidden;
 }
-
+.sidebar .panel-body { width: calc(var(--sidebar-width) - 2.8rem); }
+.sidebar-title { text-align: center; }
 .sidebar .book-title {
   display: block;
   font-family: "IBM Plex Mono", monospace;
@@ -75,25 +102,151 @@ a { color: var(--accent); }
   font-size: 1.3rem;
   color: var(--accent);
   text-decoration: none;
-  margin-bottom: 0.2rem;
 }
-
 .sidebar .book-author {
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.75rem;
   color: var(--muted);
-  margin: 0 0 1.6rem;
+  margin: 0.2rem 0 0;
 }
-
-.sidebar nav ol { list-style: none; margin: 0; padding: 0; }
-.sidebar nav li {
+.sidebar-rule {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 1.3rem 0 1.1rem;
+}
+.sidebar-nav { flex: 1; overflow-y: auto; }
+.sidebar-nav ol { list-style: none; margin: 0; padding: 0; }
+.sidebar-nav li {
   margin: 0.25rem 0;
   font-family: "TeX Gyre Heros", "Helvetica Neue", Arial, sans-serif;
   font-size: 0.9rem;
 }
-.sidebar nav a { color: var(--ink); text-decoration: none; }
-.sidebar nav a:hover { color: var(--accent); }
-.sidebar nav a[aria-current="page"] { color: var(--accent); font-weight: 700; }
+.sidebar-nav a { color: var(--ink); text-decoration: none; transition: color 150ms ease; }
+.sidebar-nav a:hover { color: var(--accent); }
+.sidebar-nav a[aria-current="page"] { color: var(--accent); font-weight: 700; }
+
+.sidebar-footer {
+  flex: none;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.download-button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+  padding: 0.55rem 0.8rem;
+  font-family: "TeX Gyre Heros", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--accent);
+  border-radius: 4px;
+  text-decoration: none;
+  transition: filter 150ms ease, transform 150ms ease;
+}
+.download-button::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--icon-download) center / contain no-repeat;
+  mask: var(--icon-download) center / contain no-repeat;
+}
+.download-button:hover { filter: brightness(1.12); }
+.download-button:active { transform: scale(0.98); }
+.sidebar-footer .panel-controls { display: flex; justify-content: space-between; }
+
+/* Icon buttons. Icons are drawn with masks so they take the text colour. */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.icon-button:hover { color: var(--accent); background: var(--rule); }
+.icon-button::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.theme-toggle { --icon: var(--icon-moon); }
+:root[data-theme="dark"] .theme-toggle { --icon: var(--icon-sun); }
+.source-link { --icon: var(--icon-github); }
+.report-link { --icon: var(--icon-flag); }
+.panel-toggle { --icon: var(--icon-chevrons); }
+.page-toc-wrap .panel-toggle::before { transform: rotate(180deg); }
+
+/* Collapsed panels shrink to a narrow rail holding their buttons; the
+   chevrons turn round to point the way the panel will open. */
+@media (min-width: 52.01rem) {
+  :root[data-sidebar="collapsed"] .sidebar { width: var(--rail-width); padding-left: 0.6rem; padding-right: 0.6rem; }
+  :root[data-sidebar="collapsed"] .sidebar-footer { border-top-color: transparent; }
+  :root[data-sidebar="collapsed"] .sidebar-footer .panel-controls { flex-direction: column; align-items: center; }
+  :root[data-sidebar="collapsed"] .sidebar .panel-body,
+  :root[data-toc="collapsed"] .page-toc-wrap .panel-body { opacity: 0; visibility: hidden; }
+  :root[data-sidebar="collapsed"] .sidebar .download-button { position: absolute; }
+  :root[data-sidebar="collapsed"] .sidebar .panel-toggle::before { transform: rotate(180deg); }
+  :root[data-toc="collapsed"] .page-toc-wrap { width: 2.6rem; }
+  :root[data-toc="collapsed"] .page-toc-box { padding: 0.4rem 0.3rem; }
+  :root[data-toc="collapsed"] .page-toc-title { position: absolute; }
+  :root[data-toc="collapsed"] .page-toc { max-height: 0; margin-top: 0; }
+  :root[data-toc="collapsed"] .page-toc-wrap .panel-toggle::before { transform: rotate(0deg); }
+}
+
+/* Animations run only after the first paint, so saved choices don't
+   animate on load. */
+.animated .sidebar,
+.animated .page-toc-wrap,
+.animated .page-toc-box { transition: width 340ms var(--ease-out), padding 340ms var(--ease-out); }
+.animated .page-toc { transition: max-height 340ms var(--ease-out), margin 340ms var(--ease-out), opacity 200ms ease, visibility 200ms; }
+.animated .panel-body { transition: opacity 200ms ease, visibility 200ms; }
+.animated .panel-toggle::before { transition: transform 340ms var(--ease-out); }
+
+/* Theme switch: the new theme is revealed from the button. */
+html.switching-theme::view-transition-old(root),
+html.switching-theme::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.switching-theme main { view-transition-name: none; }
+
+/* Moving between pages: the old text lifts away and blurs out, the new text
+   rises in on a fast ease-out. Only the text moves; the sidebar and outline
+   just crossfade, and nothing is resized. Scrolling to a section glides. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  html { scroll-behavior: smooth; }
+  main { view-transition-name: page; }
+  ::view-transition-group(page) { animation: none; }
+  ::view-transition-old(page),
+  ::view-transition-new(page) { width: auto; height: auto; }
+  ::view-transition-old(page) { animation: 160ms cubic-bezier(0.4, 0, 1, 1) both page-out; }
+  ::view-transition-new(page) { animation: 460ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both page-in; }
+  ::view-transition-old(root) { animation: 150ms ease-out both page-fade-out; }
+  ::view-transition-new(root) { animation: 250ms ease-out both page-fade-in; }
+  @keyframes page-out { to { opacity: 0; transform: translateY(-10px); filter: blur(3px); } }
+  @keyframes page-in { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes page-fade-out { to { opacity: 0; } }
+  @keyframes page-fade-in { from { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animated .sidebar,
+  .animated .page-toc-wrap,
+  .animated .panel-body,
+  .animated .panel-toggle::before,
+  .page-toc-marker { transition: none; }
+}
 
 main {
   flex: 1;
@@ -133,53 +286,85 @@ article .anchor:focus { opacity: 1; }
 article .signature { text-align: right; margin-top: 1.5em; }
 .hard { color: var(--orange); }
 
-/* "On this page", to the right of the text on wide screens */
-.page-toc-wrap { flex: none; width: 15rem; }
-.page-toc {
+/* "On this page": a box in the opposite colours, held against the right
+   edge of the screen. Its corners flare out where it meets the edge. */
+.page-toc-wrap {
+  flex: none;
+  width: var(--toc-width);
+  box-sizing: border-box;
   position: sticky;
   top: 0;
-  padding: 3.4rem 1.5rem 2rem 0;
+  align-self: flex-start;
+  padding-top: 2.6rem;
+}
+.page-toc-box {
+  --flare: 14px;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.7rem 0.6rem 0.9rem 0.9rem;
+  color: var(--inverse-ink);
+  background: var(--inverse-bg);
+  border-radius: var(--flare) 0 0 var(--flare);
   font-family: "TeX Gyre Heros", "Helvetica Neue", Arial, sans-serif;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
+.page-toc-box::before,
+.page-toc-box::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: var(--flare);
+  height: var(--flare);
+}
+.page-toc-box::before {
+  top: calc(-1 * var(--flare));
+  background: radial-gradient(circle at 0 0, transparent calc(var(--flare) - 0.5px), var(--inverse-bg) var(--flare));
+}
+.page-toc-box::after {
+  bottom: calc(-1 * var(--flare));
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--flare) - 0.5px), var(--inverse-bg) var(--flare));
+}
+.page-toc-head { display: flex; align-items: center; justify-content: space-between; gap: 0.3rem; }
 .page-toc-title {
-  margin: 0 0 0.7rem;
-  font-size: 0.75rem;
+  margin: 0;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--inverse-muted);
+  white-space: nowrap;
 }
-.page-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); }
+.page-toc-box .icon-button { color: var(--inverse-muted); flex: none; }
+.page-toc-box .icon-button:hover { color: var(--inverse-ink); background: rgba(127, 127, 127, 0.18); }
+.page-toc {
+  width: calc(var(--toc-width) - 1.5rem);
+  max-height: 70vh;
+  margin-top: 0.4rem;
+  overflow: hidden auto;
+}
+.page-toc-list { position: relative; border-left: 1px solid color-mix(in srgb, var(--inverse-muted) 35%, transparent); }
+.page-toc-marker {
+  position: absolute;
+  top: 0;
+  bottom: 100%;
+  left: -1px;
+  width: 2px;
+  background: var(--inverse-accent);
+  border-radius: 2px;
+}
+.page-toc ol { position: relative; list-style: none; margin: 0; padding: 0; }
 .page-toc a {
   display: block;
-  margin-left: -1px;
-  padding: 0.3rem 0 0.3rem 0.9rem;
-  border-left: 2px solid transparent;
-  color: var(--muted);
+  padding: 0.32rem 0 0.32rem 0.9rem;
+  color: var(--inverse-muted);
   text-decoration: none;
+  transition: color 250ms ease;
 }
-.page-toc li.sub a { padding-left: 1.8rem; }
-.page-toc a:hover { color: var(--ink); }
-.page-toc a.active { color: var(--accent); border-left-color: var(--accent); }
-@media (max-width: 80rem) { .page-toc-wrap { display: none; } }
-
-/* Theme toggle, beside the book title */
-.sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  color: var(--muted);
-  background: none;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-.theme-toggle:hover { color: var(--accent); background: var(--rule); }
+.page-toc li.sub a { padding-left: 1.7rem; }
+.page-toc a:hover { color: var(--inverse-ink); }
+.page-toc a.active { color: var(--inverse-accent); }
+@media (max-width: 72rem) { .page-toc-wrap { display: none; } }
 
 /* Landing page: the cover beside the title, filling the screen */
 .home {
@@ -241,6 +426,11 @@ article .signature { text-align: right; margin-top: 1.5em; }
     border-bottom: 1px solid var(--rule);
     padding: 1.2rem 1.4rem;
   }
-  .sidebar .book-author { margin-bottom: 0.8rem; }
+  .sidebar .panel-body { width: auto; }
+  .sidebar-rule { margin: 0.9rem 0 0.7rem; }
+  .sidebar-footer { display: flex; align-items: center; gap: 0.8rem; padding-top: 0.8rem; margin-top: 0.8rem; }
+  .download-button { margin: 0; flex: 1; }
+  .sidebar-footer .panel-controls { flex: none; }
+  .sidebar .panel-toggle { display: none; }
   main { padding: 2rem 1.2rem 4rem; }
 }

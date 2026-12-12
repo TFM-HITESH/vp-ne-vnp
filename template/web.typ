@@ -26,13 +26,26 @@
   ("preface.html", "Preface"),
 )
 
-#let sidebar(current) = html.elem("aside", attrs: (class: "sidebar"))[
-  #html.elem("div", attrs: (class: "sidebar-header"))[
+#let icon-button(class, label, controls: none) = {
+  let attrs = (class: "icon-button " + class, type: "button", "aria-label": label, title: label)
+  if controls != none { attrs.insert("aria-controls", controls) }
+  html.elem("button", attrs: attrs)
+}
+
+#let icon-link(class, label, href) = html.elem("a", attrs: (
+  class: "icon-button " + class, href: href, "aria-label": label, title: label,
+  target: "_blank", rel: "noopener",
+))
+
+#let repository = "https://github.com/TFM-HITESH/vp-ne-vnp"
+
+#let sidebar(current) = html.elem("aside", attrs: (class: "sidebar", id: "sidebar"))[
+  #html.elem("div", attrs: (class: "sidebar-title panel-body"))[
     #html.elem("a", attrs: (class: "book-title", href: "index.html"), book-title)
-    #html.elem("button", attrs: (class: "theme-toggle", type: "button", "aria-label": "Toggle dark mode", title: "Toggle dark mode"))
+    #html.elem("p", attrs: (class: "book-author"), book-author)
   ]
-  #html.elem("p", attrs: (class: "book-author"), book-author)
-  #html.elem("nav", attrs: ("aria-label": "Contents"))[
+  #html.elem("hr", attrs: (class: "sidebar-rule panel-body"))
+  #html.elem("nav", attrs: (class: "sidebar-nav panel-body", "aria-label": "Contents"))[
     #html.elem("ol")[
       #for (file, label) in contents {
         let attrs = (href: file)
@@ -41,31 +54,133 @@
       }
     ]
   ]
+  #html.elem("div", attrs: (class: "sidebar-footer"))[
+    #html.elem("a", attrs: (class: "download-button panel-body", href: "vp-ne-vnp.pdf", download: "vp-ne-vnp.pdf"))[Download PDF]
+    #html.elem("div", attrs: (class: "panel-controls"))[
+      #icon-button("theme-toggle", "Toggle dark mode")
+      #icon-link("source-link", "Source on GitHub", repository)
+      #icon-link("report-link", "Report an error", repository + "/issues/new")
+      #icon-button("panel-toggle", "Hide contents", controls: "sidebar")
+    ]
+  ]
 ]
 
-// Light / dark switch. A saved choice is applied before the page paints;
-// with no saved choice the page follows the system setting.
-#let theme-script = ```js
+// Behaviour of the page shell. Saved choices (theme, collapsed panels) are
+// applied before the page paints; animations start only after it has.
+#let shell-script = ```js
 (function () {
   var root = document.documentElement;
-  var saved = null;
-  try { saved = localStorage.getItem("theme"); } catch (e) {}
-  if (saved) root.dataset.theme = saved;
-  function isDark() {
-    return root.dataset.theme ? root.dataset.theme === "dark"
-      : matchMedia("(prefers-color-scheme: dark)").matches;
+  function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function save(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+  var dark = matchMedia("(prefers-color-scheme: dark)");
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  root.dataset.theme = load("theme") || (dark.matches ? "dark" : "light");
+  if (load("sidebar") === "collapsed") root.dataset.sidebar = "collapsed";
+  if (load("toc") === "collapsed") root.dataset.toc = "collapsed";
+
+  dark.addEventListener("change", function (e) {
+    if (!load("theme")) root.dataset.theme = e.matches ? "dark" : "light";
+  });
+
+  function toggleTheme(button) {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    function apply() { root.dataset.theme = next; save("theme", next); }
+    if (!document.startViewTransition || reduced.matches) { apply(); return; }
+    var r = button.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add("switching-theme");
+    var transition = document.startViewTransition(apply);
+    transition.finished.finally(function () { root.classList.remove("switching-theme"); });
+    transition.ready.then(function () {
+      root.animate(
+        { clipPath: ["circle(0 at " + x + "px " + y + "px)", "circle(" + radius + "px at " + x + "px " + y + "px)"] },
+        { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    });
   }
-  var sun = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-  var moon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
-  function label(button) { button.innerHTML = isDark() ? sun : moon; }
+
+  function setPanel(button, key, collapsed) {
+    if (collapsed) root.dataset[key] = "collapsed"; else delete root.dataset[key];
+    button.setAttribute("aria-expanded", String(!collapsed));
+    var what = key === "sidebar" ? "contents" : "page outline";
+    button.setAttribute("aria-label", (collapsed ? "Show " : "Hide ") + what);
+    button.title = button.getAttribute("aria-label");
+  }
+
+  function highlightSections() {
+    var links = Array.prototype.slice.call(document.querySelectorAll(".page-toc a"));
+    if (!links.length) return;
+    var heads = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+    var marker = document.querySelector(".page-toc-marker");
+    var current = -1, locked = false, unlock = null;
+    function show(active) {
+      if (active === current) return;
+      var previous = current;
+      current = active;
+      links.forEach(function (a, i) { a.classList.toggle("active", i === active); });
+      if (marker) {
+        var a = links[active], list = marker.parentNode;
+        var top = a.offsetTop, bottom = list.clientHeight - a.offsetTop - a.offsetHeight;
+        // The leading end stretches to the new section first, then the
+        // trailing end follows with a slight spring, so the line flows.
+        var lead = "300ms var(--ease-out)", trail = "520ms cubic-bezier(0.3, 1.35, 0.55, 1) 70ms";
+        marker.style.transition = previous < 0 || reduced.matches ? "none"
+          : active > previous ? "bottom " + lead + ", top " + trail
+          : "top " + lead + ", bottom " + trail;
+        marker.style.top = top + "px";
+        marker.style.bottom = bottom + "px";
+      }
+    }
+    function update() {
+      if (locked) return;
+      var active = 0;
+      heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top <= 120) active = i; });
+      if (innerHeight + scrollY >= document.body.scrollHeight - 2) active = heads.length - 1;
+      show(active);
+    }
+    // A clicked section stays highlighted while the page scrolls to it, even
+    // if a short section at the end means it can't reach the top.
+    function release() { locked = false; clearTimeout(unlock); }
+    links.forEach(function (a, i) {
+      a.addEventListener("click", function () {
+        show(i);
+        locked = true;
+        clearTimeout(unlock);
+        unlock = setTimeout(release, 1000);
+      });
+    });
+    addEventListener("scrollend", function () { if (locked) { clearTimeout(unlock); unlock = setTimeout(release, 50); } });
+    addEventListener("wheel", release, { passive: true });
+    addEventListener("touchstart", release, { passive: true });
+    var queued = false;
+    addEventListener("scroll", function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; update(); });
+    }, { passive: true });
+    update();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
-    var button = document.querySelector(".theme-toggle");
-    if (!button) return;
-    label(button);
-    button.addEventListener("click", function () {
-      root.dataset.theme = isDark() ? "light" : "dark";
-      try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
-      label(button);
+    var theme = document.querySelector(".theme-toggle");
+    if (theme) theme.addEventListener("click", function () { toggleTheme(theme); });
+
+    [["sidebar", "#sidebar .panel-toggle"], ["toc", "#page-toc .panel-toggle"]].forEach(function (p) {
+      var button = document.querySelector(p[1]);
+      if (!button) return;
+      setPanel(button, p[0], root.dataset[p[0]] === "collapsed");
+      button.addEventListener("click", function () {
+        var collapsed = root.dataset[p[0]] !== "collapsed";
+        setPanel(button, p[0], collapsed);
+        save(p[0], collapsed ? "collapsed" : "open");
+      });
+    });
+
+    highlightSections();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { root.classList.add("animated"); });
     });
   });
 })();
@@ -81,46 +196,31 @@
 }
 
 // "On this page": the page's sections, listed beside the text. The list is
-// typeset here from the headings; the script only highlights the section
-// currently being read.
+// typeset here from the headings; the shell script only highlights the
+// section currently being read.
 #let page-toc(body) = {
   let sections = headings-in(body).filter(h => h.depth >= 2)
   if sections.len() < 2 { return none }
-  html.elem("aside", attrs: (class: "page-toc-wrap"))[
-    #html.elem("nav", attrs: (class: "page-toc", "aria-label": "On this page"))[
-      #html.elem("p", attrs: (class: "page-toc-title"))[On this page]
+  html.elem("aside", attrs: (class: "page-toc-wrap", id: "page-toc"))[
+    #html.elem("div", attrs: (class: "page-toc-box"))[
+    #html.elem("div", attrs: (class: "page-toc-head"))[
+      #html.elem("p", attrs: (class: "page-toc-title panel-body"))[On this page]
+      #icon-button("panel-toggle", "Hide page outline", controls: "page-toc")
+    ]
+    #html.elem("nav", attrs: (class: "page-toc panel-body", "aria-label": "On this page"))[
+      #html.elem("div", attrs: (class: "page-toc-list"))[
+      #html.elem("span", attrs: (class: "page-toc-marker", "aria-hidden": "true"))
       #html.elem("ol")[
         #for h in sections {
           let attrs = if h.depth > 2 { (class: "sub") } else { (:) }
           html.elem("li", attrs: attrs, html.elem("a", attrs: (href: "#" + slug(h.body)), h.body))
         }
       ]
+      ]
+    ]
     ]
   ]
 }
-
-#let page-toc-script = ```js
-document.addEventListener("DOMContentLoaded", function () {
-  var links = Array.prototype.slice.call(document.querySelectorAll(".page-toc a"));
-  if (!links.length) return;
-  var heads = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
-  function update() {
-    var active = 0;
-    heads.forEach(function (h, i) {
-      if (h && h.getBoundingClientRect().top <= 120) active = i;
-    });
-    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) active = heads.length - 1;
-    links.forEach(function (a, i) { a.classList.toggle("active", i === active); });
-  }
-  var queued = false;
-  window.addEventListener("scroll", function () {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(function () { queued = false; update(); });
-  }, { passive: true });
-  update();
-});
-```.text
 
 #let site-page(path, title, current: none, body) = document(path, title: title)[
   // Every heading gets an id, so each section has its own link.
@@ -130,8 +230,7 @@ document.addEventListener("DOMContentLoaded", function () {
       #it.body#html.elem("a", attrs: (class: "anchor", href: "#" + id, "aria-label": "Link to this section"))[\#]
     ]
   }
-  #html.script(theme-script)
-  #html.script(page-toc-script)
+  #html.script(shell-script)
   #html.elem("link", attrs: (rel: "stylesheet", href: versioned("style.css")))
   #sidebar(current)
   #html.elem("main", body)
