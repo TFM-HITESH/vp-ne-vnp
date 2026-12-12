@@ -31,7 +31,7 @@
       #html.elem("h1", book-title)
       #html.elem("p", attrs: (class: "author"), book-author)
       #html.elem("p", attrs: (class: "actions"))[
-        #html.elem("a", attrs: (href: "vp-ne-vnp.pdf"))[Download the PDF]
+        #html.elem("a", attrs: (class: "download-button", href: "vp-ne-vnp.pdf"))[Download PDF]
       ]
       #html.elem("div", attrs: (class: "colophon"))[
         #html.elem("p", edition)

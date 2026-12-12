@@ -20,6 +20,15 @@
 // URL fragment for a heading, e.g. "About This Book" -> "about-this-book".
 #let slug(body) = lower(plain(body)).replace(regex("[^a-z0-9]+"), "-").trim("-")
 
+// Every heading inside a piece of content, in order.
+#let headings-in(it) = {
+  if type(it) != content { () }
+  else if it.func() == heading { (it,) }
+  else if it.has("children") { it.children.map(headings-in).flatten() }
+  else if it.has("body") { headings-in(it.body) }
+  else { () }
+}
+
 // Chapters shown in the sidebar, in reading order: (file, label). The home
 // page is reached through the book title at the top of the sidebar.
 #let contents = (
@@ -39,7 +48,23 @@
 
 #let repository = "https://github.com/TFM-HITESH/vp-ne-vnp"
 
-#let sidebar(current) = html.elem("aside", attrs: (class: "sidebar", id: "sidebar"))[
+// The sections of the page being read, listed under its entry in the
+// contents. The script moves the marker to the section being read.
+#let page-sections(body) = {
+  let sections = headings-in(body).filter(h => h.depth >= 2)
+  if sections.len() < 2 { return none }
+  html.elem("div", attrs: (class: "page-toc"), html.elem("div", attrs: (class: "page-toc-list"), {
+    html.elem("span", attrs: (class: "page-toc-marker", "aria-hidden": "true"))
+    html.elem("ol", {
+      for h in sections {
+        let attrs = if h.depth > 2 { (class: "sub") } else { (:) }
+        html.elem("li", attrs: attrs, html.elem("a", attrs: (href: "#" + slug(h.body)), h.body))
+      }
+    })
+  }))
+}
+
+#let sidebar(current, body) = html.elem("aside", attrs: (class: "sidebar", id: "sidebar"))[
   #html.elem("div", attrs: (class: "sidebar-title panel-body"))[
     #html.elem("a", attrs: (class: "book-title", href: "index.html"), book-title)
     #html.elem("p", attrs: (class: "book-author"), book-author)
@@ -50,14 +75,17 @@
       #for (file, label) in contents {
         let attrs = (href: file)
         if file == current { attrs.insert("aria-current", "page") }
-        html.elem("li", html.elem("a", attrs: attrs, label))
+        html.elem("li", {
+          html.elem("a", attrs: attrs, label)
+          if file == current { page-sections(body) }
+        })
       }
     ]
   ]
   #html.elem("div", attrs: (class: "sidebar-footer"))[
-    #html.elem("a", attrs: (class: "download-button panel-body", href: "vp-ne-vnp.pdf"))[Download PDF]
     #html.elem("div", attrs: (class: "panel-controls"))[
       #icon-button("theme-toggle", "Toggle dark mode")
+      #html.elem("a", attrs: (class: "icon-button pdf-link", href: "vp-ne-vnp.pdf", "aria-label": "Open the PDF", title: "Open the PDF"))
       #icon-link("source-link", "Source on GitHub", repository)
       #icon-link("report-link", "Report an error", repository + "/issues/new")
       #icon-button("panel-toggle", "Hide contents", controls: "sidebar")
@@ -77,7 +105,6 @@
 
   root.dataset.theme = load("theme") || (dark.matches ? "dark" : "light");
   if (load("sidebar") === "collapsed") root.dataset.sidebar = "collapsed";
-  if (load("toc") === "collapsed") root.dataset.toc = "collapsed";
 
   dark.addEventListener("change", function (e) {
     if (!load("theme")) root.dataset.theme = e.matches ? "dark" : "light";
@@ -104,8 +131,7 @@
   function setPanel(button, key, collapsed) {
     if (collapsed) root.dataset[key] = "collapsed"; else delete root.dataset[key];
     button.setAttribute("aria-expanded", String(!collapsed));
-    var what = key === "sidebar" ? "contents" : "page outline";
-    button.setAttribute("aria-label", (collapsed ? "Show " : "Hide ") + what);
+    button.setAttribute("aria-label", (collapsed ? "Show " : "Hide ") + "contents");
     button.title = button.getAttribute("aria-label");
   }
 
@@ -158,18 +184,27 @@
       outline.forEach(function (a, i) { a.classList.toggle("active", i === active); });
       segments.forEach(function (a, i) { a.classList.toggle("current", i === active); });
       if (marker && outline.length) {
-        var a = outline[active], list = marker.parentNode;
-        var top = a.offsetTop, bottom = list.clientHeight - a.offsetTop - a.offsetHeight;
         // The leading end stretches to the new section first, then the
         // trailing end follows with a slight spring, so the line flows.
         var lead = "300ms var(--ease-out)", trail = "520ms cubic-bezier(0.3, 1.35, 0.55, 1) 70ms";
         marker.style.transition = previous < 0 || reduced.matches ? "none"
           : active > previous ? "bottom " + lead + ", top " + trail
           : "top " + lead + ", bottom " + trail;
-        marker.style.top = top + "px";
-        marker.style.bottom = bottom + "px";
+        placeMarker();
       }
     }
+    function placeMarker() {
+      if (!marker || current < 0) return;
+      var a = outline[current], list = marker.parentNode;
+      marker.style.top = a.offsetTop + "px";
+      marker.style.bottom = (list.scrollHeight - a.offsetTop - a.offsetHeight) + "px";
+    }
+    // The list unfolds when the page opens; place the marker once it has.
+    var sectionList = document.querySelector(".page-toc");
+    if (sectionList) sectionList.addEventListener("animationend", function () {
+      marker.style.transition = "none";
+      placeMarker();
+    });
 
     function update() {
       fill();
@@ -198,6 +233,23 @@
     var linked = source.findIndex(function (a) { return a.hash === location.hash; });
     if (linked >= 0) { show(linked); locked = true; }
 
+    // Keep each preview inside the text column, however near the edge its
+    // segment is.
+    segments.forEach(function (a) {
+      var preview = a.querySelector(".progress-preview");
+      if (!preview) return;
+      function place() {
+        preview.style.marginLeft = "0px";
+        var area = document.querySelector("main").getBoundingClientRect();
+        var r = preview.getBoundingClientRect(), shift = 0;
+        if (r.right > area.right - 12) shift = area.right - 12 - r.right;
+        if (r.left + shift < area.left + 12) shift = area.left + 12 - r.left;
+        preview.style.marginLeft = shift + "px";
+      }
+      a.addEventListener("pointerenter", place);
+      a.addEventListener("focus", place);
+    });
+
     var queued = false;
     function schedule() {
       if (queued) return;
@@ -205,7 +257,7 @@
       requestAnimationFrame(function () { queued = false; update(); });
     }
     addEventListener("scroll", schedule, { passive: true });
-    addEventListener("resize", function () { measure(); schedule(); });
+    addEventListener("resize", function () { measure(); placeMarker(); schedule(); });
     if (document.fonts) document.fonts.ready.then(function () { measure(); schedule(); });
     addEventListener("load", function () { measure(); schedule(); });
     measure();
@@ -216,7 +268,7 @@
     var theme = document.querySelector(".theme-toggle");
     if (theme) theme.addEventListener("click", function () { toggleTheme(theme); });
 
-    [["sidebar", "#sidebar .panel-toggle"], ["toc", "#page-toc .panel-toggle"]].forEach(function (p) {
+    [["sidebar", "#sidebar .panel-toggle"]].forEach(function (p) {
       var button = document.querySelector(p[1]);
       if (!button) return;
       setPanel(button, p[0], root.dataset[p[0]] === "collapsed");
@@ -234,42 +286,6 @@
   });
 })();
 ```.text
-
-// Every heading inside a piece of content, in order.
-#let headings-in(it) = {
-  if type(it) != content { () }
-  else if it.func() == heading { (it,) }
-  else if it.has("children") { it.children.map(headings-in).flatten() }
-  else if it.has("body") { headings-in(it.body) }
-  else { () }
-}
-
-// "On this page": the page's sections, listed beside the text. The list is
-// typeset here from the headings; the shell script only highlights the
-// section currently being read.
-#let page-toc(body) = {
-  let sections = headings-in(body).filter(h => h.depth >= 2)
-  if sections.len() < 2 { return none }
-  html.elem("aside", attrs: (class: "page-toc-wrap", id: "page-toc"))[
-    #html.elem("div", attrs: (class: "page-toc-box"))[
-    #html.elem("div", attrs: (class: "page-toc-head"))[
-      #html.elem("p", attrs: (class: "page-toc-title panel-body"))[On this page]
-      #icon-button("panel-toggle", "Hide page outline", controls: "page-toc")
-    ]
-    #html.elem("nav", attrs: (class: "page-toc panel-body", "aria-label": "On this page"))[
-      #html.elem("div", attrs: (class: "page-toc-list"))[
-      #html.elem("span", attrs: (class: "page-toc-marker", "aria-hidden": "true"))
-      #html.elem("ol")[
-        #for h in sections {
-          let attrs = if h.depth > 2 { (class: "sub") } else { (:) }
-          html.elem("li", attrs: attrs, html.elem("a", attrs: (href: "#" + slug(h.body)), h.body))
-        }
-      ]
-      ]
-    ]
-    ]
-  ]
-}
 
 // Each section of a page with the content that follows its heading, up to
 // the next heading.
@@ -352,7 +368,6 @@
   }
   #html.script(shell-script)
   #html.elem("link", attrs: (rel: "stylesheet", href: versioned("style.css")))
-  #sidebar(current)
+  #sidebar(current, body)
   #html.elem("main", { reading-progress(body); body })
-  #page-toc(body)
 ]
