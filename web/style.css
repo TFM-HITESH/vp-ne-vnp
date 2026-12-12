@@ -351,9 +351,10 @@ main {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
   transform: translate(-50%, -6px);
-  transition: opacity 160ms var(--ease-out), transform 260ms var(--ease-out), visibility 160ms;
+  /* Lingers briefly after the pointer leaves, so it can be reached by
+     moving down onto it; while open it keeps the segment hovered. */
+  transition: opacity 160ms var(--ease-out) 120ms, transform 260ms var(--ease-out) 120ms, visibility 0s 280ms;
 }
 .progress-segment:first-child .progress-preview { left: 0; transform: translate(0, -6px); }
 .progress-segment:last-child .progress-preview { left: auto; right: 0; transform: translate(0, -6px); }
@@ -362,7 +363,7 @@ main {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
-  transition-delay: 120ms;
+  transition: opacity 160ms var(--ease-out) 120ms, transform 260ms var(--ease-out) 120ms, visibility 0s 120ms;
 }
 .progress-segment:first-child:hover .progress-preview,
 .progress-segment:first-child:focus-visible .progress-preview,
