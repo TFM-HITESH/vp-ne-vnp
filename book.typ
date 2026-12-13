@@ -5,7 +5,7 @@
 #import "front/copyright.typ": copyright-page
 
 #set document(title: book-title, author: book-author)
-#set page(width: trim-width, height: trim-height, margin: margins)
+#show: book-pages
 #show: interior
 
 #front-cover()

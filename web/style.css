@@ -554,3 +554,29 @@ article .signature { text-align: right; margin-top: 1.5em; }
   .sidebar .panel-toggle { display: none; }
   main { --pad-top: 2rem; --pad-x: 1.2rem; padding-bottom: 4rem; }
 }
+
+/* Margin notes, captions and small figures. On wide screens they sit in a
+   column to the right of the text, as in the printed book; on narrower
+   screens they appear in the text, set off by a rule. */
+.margin-note {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  border-left: 2px solid color-mix(in srgb, var(--muted) 30%, transparent);
+  padding-left: 0.75rem;
+  margin: 0.6rem 0 1rem;
+}
+.note-mark { color: var(--accent, #23317F); font-weight: 700; }
+.side-figure { margin: 1.5rem 0; }
+.side-figure figcaption { font-size: 0.8rem; line-height: 1.45; color: var(--muted); margin-top: 0.5rem; }
+@media (min-width: 1280px) {
+  .margin-note {
+    float: right;
+    clear: right;
+    width: 13rem;
+    margin: 0.2rem -15.5rem 1rem 0;
+    border-left: none;
+    padding-left: 0;
+  }
+}
