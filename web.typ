@@ -47,3 +47,10 @@
     #include "front/preface.typ"
   ]
 ]
+
+#site-page("chapter-1.html", "P versus NP", current: "chapter-1.html")[
+  #html.elem("article", attrs: (class: "column"))[
+    #set heading(numbering: (..n) => if n.pos().len() <= 2 { numbering("1.1", ..n.pos()) })
+    #include "chapters/01-p-versus-np/chapter.typ"
+  ]
+]

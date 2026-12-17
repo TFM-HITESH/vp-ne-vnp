@@ -11,7 +11,7 @@
     number: "I",
     title: "The Problem",
     chapters: (
-      (number: "1", title: "P versus NP"),
+      (number: "1", title: "P versus NP", file: "chapter-1.html"),
       (number: "2", title: "Polynomials and Arithmetic Circuits"),
       (number: "3", title: "The Determinant and the Permanent"),
       (number: "4", title: "VP and VNP"),
