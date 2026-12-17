@@ -19,7 +19,14 @@
 }
 
 // URL fragment for a heading, e.g. "About This Book" -> "about-this-book".
-#let slug(body) = lower(plain(body)).replace(regex("[^a-z0-9]+"), "-").trim("-")
+// Accented letters are written plainly, so "Gödel's" becomes "godels".
+#let slug(body) = {
+  let s = lower(plain(body))
+  for (from, to) in (("ö", "o"), ("ä", "a"), ("ü", "u"), ("é", "e"), ("è", "e"), ("ß", "ss"), ("’", ""), ("'", "")) {
+    s = s.replace(from, to)
+  }
+  s.replace(regex("[^a-z0-9]+"), "-").trim("-")
+}
 
 // Every heading inside a piece of content, in order.
 #let headings-in(it) = {
@@ -380,10 +387,15 @@
 
 #let site-page(path, title, current: none, body) = document(path, title: title)[
   // Every heading gets an id, so each section has its own link.
-  #show heading: it => {
+  #show heading: it => context {
     let id = slug(it.body)
+    // Chapters and sections show their number: "Chapter 1", "1.1".
+    let number = if it.numbering != none { (it.numbering)(..counter(heading).get()) } else { none }
     html.elem("h" + str(it.level + 1), attrs: (id: id))[
-      #it.body#html.elem("a", attrs: (class: "anchor", href: "#" + id, "aria-label": "Link to this section"))[\#]
+      #if number != none {
+        if it.level == 1 { html.elem("span", attrs: (class: "chapter-label"), [Chapter #number]) }
+        else { html.elem("span", attrs: (class: "heading-number"), number) }
+      }#it.body#html.elem("a", attrs: (class: "anchor", href: "#" + id, "aria-label": "Link to this section"))[\#]
     ]
   }
   #html.script(shell-script)
