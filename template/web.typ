@@ -33,6 +33,7 @@
   if type(it) != content { () }
   else if it.func() == heading { (it,) }
   else if it.has("children") { it.children.map(headings-in).flatten() }
+  else if it.has("child") { headings-in(it.child) }
   else if it.has("body") { headings-in(it.body) }
   else { () }
 }
@@ -312,13 +313,21 @@
 // Each section of a page with the content that follows its heading, up to
 // the next heading.
 #let sections-in(it) = {
-  if type(it) != content { return () }
-  if it.has("children") and it.children.any(c => type(c) == content and c.func() == heading) {
+  // Sequences, set rules and included files nest the page's content; spread
+  // them out so that headings from every included file sit side by side.
+  let spread(c) = {
+    if type(c) != content { () }
+    else if c.has("children") { c.children.map(spread).flatten() }
+    else if c.has("child") { spread(c.child) }
+    else { (c,) }
+  }
+  let items = spread(it)
+  if items.any(c => c.func() == heading) {
     let out = ()
     let current = none
     let rest = ()
-    for c in it.children {
-      if type(c) == content and c.func() == heading {
+    for c in items {
+      if c.func() == heading and c.depth >= 2 {
         if current != none { out.push((current, rest)) }
         current = c
         rest = ()
@@ -329,15 +338,23 @@
     if current != none { out.push((current, rest)) }
     return out
   }
-  if it.has("children") {
-    for c in it.children {
-      let found = sections-in(c)
+  for c in items {
+    if c.has("body") {
+      let found = sections-in(c.body)
       if found.len() > 0 { return found }
     }
-    return ()
   }
-  if it.has("body") { return sections-in(it.body) }
   ()
+}
+
+// A paragraph as it appears in a preview. Margin notes, boxes and figures
+// are left out, since their labels belong to the page itself.
+#let preview-text(c) = {
+  if type(c) != content { return c }
+  if c.func() in (metadata, html.elem, html.frame, (context none).func()) or c.has("label") { return none }
+  if c.has("children") { return c.children.map(preview-text).join() }
+  if c.func() == par { return preview-text(c.body) }
+  c
 }
 
 // The opening paragraphs of a section, for its preview.
@@ -349,7 +366,7 @@
       if current.any(x => type(x) == content and x.func() != [ ].func()) { paragraphs.push(current.join()) }
       current = ()
     } else if type(c) == content and c.func() != heading {
-      current.push(c)
+      current.push(preview-text(c))
     }
   }
   paragraphs.slice(0, calc.min(count, paragraphs.len()))
